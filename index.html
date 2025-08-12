@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html>
+
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ماشین حساب خوراک دام و طیور</title>
+
+  <style>
+    body {
+            font-family: Arial, sans-serif;
+            direction: rtl;
+            text-align: right;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        input, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #218838;
+        }
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background-color: #e9ecef;
+        }
+  </style>
+
+  
+</head>
+<body>
+  <div class="container">
+    <h2>ماشین حساب خوراک دام و طیور</h2>
+    <div class="form-group">
+        <label for="animalType">نوع دام:</label>
+        <select id="animalType">
+            <option value="dairyCow">گاو شیری</option>
+            <option value="beefCow">گاو گوشتی</option>
+            <option value="dairySheep">گوسفند / بز شیری</option>
+            <option value="fatteningSheep">گوسفند پرواری</option>
+            <option value="horse">اسب</option>
+            <option value="mule">قاطر</option>
+            <option value="donkey">الاغ</option>
+            <option value="poultry">طیور (مرغ)</option>
+        </select>
+    </div>
+    <div id="weight-input" class="form-group">
+        <label for="animalWeight">وزن دام (کیلوگرم):</label>
+        <input type="number" id="animalWeight" placeholder="مثال: 500">
+    </div>
+    <div id="dairy-cow-options" class="form-group">
+        <label for="milkProduction">تولید شیر روزانه (لیتر):</label>
+        <input type="number" id="milkProduction" placeholder="مثال: 20">
+    </div>
+    <div id="poultry-options" class="form-group" style="display: none;">
+        <label for="poultryType">مرحله رشد طیور:</label>
+        <select id="poultryType">
+            <option value="starter">آغازین (Starter)</option>
+            <option value="grower">رشد (Grower)</option>
+            <option value="finisher">پایان دوره (Finisher)</option>
+        </select>
+    </div>
+    <button onclick="calculateFeed()">محاسبه</button>
+    <div id="result">
+        <h3>نتایج محاسبه:</h3>
+        <p>میزان خوراک روزانه در اینجا نمایش داده می‌شود.</p>
+    </div>
+</div>
+
+  <script>
+    document.getElementById('animalType').addEventListener('change', function() {
+        var animalType = this.value;
+        // Reset all options
+        document.getElementById('dairy-cow-options').style.display = 'none';
+        document.getElementById('poultry-options').style.display = 'none';
+        document.getElementById('weight-input').style.display = 'block';
+
+        if (animalType === 'dairyCow') {
+            document.getElementById('dairy-cow-options').style.display = 'block';
+        } else if (animalType === 'poultry') {
+            document.getElementById('poultry-options').style.display = 'block';
+            document.getElementById('weight-input').style.display = 'none';
+        }
+    });
+
+    function calculateFeed() {
+        const animalType = document.getElementById('animalType').value;
+        let animalWeight = parseFloat(document.getElementById('animalWeight').value);
+        let resultHtml = '<h3>نتایج محاسبه:</h3>';
+        let forage = 0;
+        let concentrate = 0;
+
+        // Check for valid weight input for non-poultry animals
+        if (animalType !== 'poultry' && (!animalWeight || animalWeight <= 0)) {
+            alert('لطفاً وزن دام را وارد کنید.');
+            return;
+        }
+
+        switch (animalType) {
+            case 'dairyCow':
+                const milkProduction = parseFloat(document.getElementById('milkProduction').value);
+                if (!milkProduction || milkProduction <= 0) {
+                    alert('لطفاً میزان تولید شیر را وارد کنید.');
+                    return;
+                }
+                forage = animalWeight * 0.02; // 2% of body weight (dry matter)
+                concentrate = (milkProduction * 0.4) + 2; // 0.4 kg concentrate per liter of milk + 2 kg for maintenance
+                resultHtml += `<p>برای گاو شیری با وزن **${animalWeight} کیلوگرم** و تولید شیر **${milkProduction} لیتر**:</p>`;
+                resultHtml += `<p>میزان علوفه (یونجه و کاه): **${forage.toFixed(2)} کیلوگرم** در روز</p>`;
+                resultHtml += `<p>میزان کنسانتره (ذرت، جو و کنجاله): **${concentrate.toFixed(2)} کیلوگرم** در روز</p>`;
+                break;
+            case 'beefCow':
+                forage = animalWeight * 0.025; // 2.5% of body weight
+                concentrate = (animalWeight * 0.005) + 1; // 0.5% for growth + 1 kg for maintenance
+                resultHtml += `<p>برای گاو گوشتی با وزن **${animalWeight} کیلوگرم**:</p>`;
+                resultHtml += `<p>میزان علوفه: **${forage.toFixed(2)} کیلوگرم** در روز</p>`;
+                resultHtml += `<p>میزان کنسانتره: **${concentrate.toFixed(2)} کیلوگرم** در روز</p>`;
+                break;
+            case 'dairySheep':
+                forage = animalWeight * 0.025; // 2.5% of body weight
+                concentrate = (animalWeight * 0.005) + 0.3; // 0.5% for production + 0.3 kg for maintenance
+                resultHtml += `<p>برای گوسفند/بز شیری با وزن **${animalWeight} کیلوگرم**:</p>`;
+                resultHtml += `<p>میزان علوفه: **${forage.toFixed(2)} کیلوگرم** در روز</p>`;
+                resultHtml += `<p>میزان کنسانتره: **${concentrate.toFixed(2)} کیلوگرم** در روز</p>`;
+                break;
+            case 'fatteningSheep':
+                forage = animalWeight * 0.01; // 1% of body weight
+                concentrate = animalWeight * 0.02; // 2% of body weight
+                resultHtml += `<p>برای گوسفند پرواری با وزن **${animalWeight} کیلوگرم**:</p>`;
+                resultHtml += `<p>میزان علوفه: **${forage.toFixed(2)} کیلوگرم** در روز</p>`;
+                resultHtml += `<p>میزان کنسانتره: **${concentrate.toFixed(2)} کیلوگرم** در روز</p>`;
+                break;
+            case 'horse':
+                forage = animalWeight * 0.02; // 2% of body weight
+                concentrate = animalWeight * 0.005; // 0.5% of body weight for light work
+                resultHtml += `<p>برای اسب با وزن **${animalWeight} کیلوگرم**:</p>`;
+                resultHtml += `<p>میزان علوفه (یونجه، کاه): **${forage.toFixed(2)} کیلوگرم** در روز</p>`;
+                resultHtml += `<p>میزان کنسانتره (جو): **${concentrate.toFixed(2)} کیلوگرم** در روز</p>`;
+                break;
+            case 'mule':
+                forage = animalWeight * 0.02; // 2% of body weight
+                concentrate = animalWeight * 0.003; // 0.3% of body weight, less than horse
+                resultHtml += `<p>برای قاطر با وزن **${animalWeight} کیلوگرم**:</p>`;
+                resultHtml += `<p>میزان علوفه: **${forage.toFixed(2)} کیلوگرم** در روز</p>`;
+                resultHtml += `<p>میزان کنسانتره: **${concentrate.toFixed(2)} کیلوگرم** در روز</p>`;
+                break;
+            case 'donkey':
+                forage = animalWeight * 0.015; // 1.5% of body weight
+                concentrate = 0; // Donkeys generally do not need concentrates unless under heavy work
+                resultHtml += `<p>برای الاغ با وزن **${animalWeight} کیلوگرم**:</p>`;
+                resultHtml += `<p>میزان علوفه: **${forage.toFixed(2)} کیلوگرم** در روز</p>`;
+                resultHtml += `<p>میزان کنسانتره: **${concentrate.toFixed(2)} کیلوگرم** در روز (معمولاً نیاز نیست)</p>`;
+                break;
+            case 'poultry':
+                const poultryType = document.getElementById('poultryType').value;
+                let feedAmount = 0;
+                switch (poultryType) {
+                    case 'starter':
+                        feedAmount = 0.02; // 20g/day
+                        break;
+                    case 'grower':
+                        feedAmount = 0.05; // 50g/day
+                        break;
+                    case 'finisher':
+                        feedAmount = 0.12; // 120g/day
+                        break;
+                }
+                resultHtml += `<p>برای مرغ در مرحله **${poultryType}**:</p>`;
+                resultHtml += `<p>میزان کنسانتره مورد نیاز: **${(feedAmount * 1000).toFixed(0)} گرم** در روز برای هر پرنده</p>`;
+                break;
+        }
+
+        document.getElementById('result').innerHTML = resultHtml;
+    }
+  </script>
+</body>
+</html>
